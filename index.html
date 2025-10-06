@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Actor Profile Form</title>
+  <style>
+    :root{
+      --bg: hsl(222 20% 11%);
+      --card: hsl(222 22% 16%);
+      --card-2: hsl(222 22% 18%);
+      --text: hsl(0 0% 98%);
+      --muted: hsl(0 0% 78%);
+      --accent: hsl(270 100% 69%);
+      --accent-2: hsl(200 100% 65%);
+      --success: hsl(150 70% 45%);
+      --danger: hsl(7 85% 60%);
+      --ring: hsl(270 100% 69% / .45);
+      --radius: 14px;
+      --shadow: 0 10px 30px hsl(0 0% 0% / .35);
+
+      /* Mobile-friendly sizing */
+      --space: clamp(12px, 2.6vw, 18px);
+      --control: clamp(44px, 7.5vw, 52px);
+      --pill: clamp(56px, 8.2vw, 64px);
+      --tap-gap: clamp(8px, 1.8vw, 12px);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";
+      background:
+        radial-gradient(1400px 700px at -10% -20%, hsl(260 70% 20% / .45), transparent 50%),
+        radial-gradient(1100px 600px at 120% 10%, hsl(200 80% 22% / .45), transparent 50%),
+        var(--bg);
+      color:var(--text);
+      line-height:1.5;
+    }
+
+    /* Layout */
+    .container{
+      max-width:min(1000px, 100%);
+      margin-inline:auto;
+      padding: calc(var(--space) + 10px) max(16px, env(safe-area-inset-left)) calc(var(--space) + 14px) max(16px, env(safe-area-inset-right));
+      padding-bottom: calc(var(--space) + env(safe-area-inset-bottom));
+    }
+    header{ text-align:center; margin-bottom: 10px; }
+    .title{
+      font-size: clamp(26px, 6vw, 42px);
+      margin:0 0 8px;
+      letter-spacing:.3px;
+      font-weight:800;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text; background-clip:text; color:transparent;
+    }
+    .subtitle{color:var(--muted); margin:0; font-size:clamp(14px,3.4vw,16px)}
+
+    form{display:grid; gap: var(--space)}
+    .card{
+      background: linear-gradient(180deg, var(--card), var(--card-2));
+      border-radius: var(--radius);
+      padding: clamp(14px, 3.6vw, 18px);
+      box-shadow: var(--shadow);
+      border:1px solid hsl(0 0% 100% / .06);
+      scroll-margin-top: 14vh; /* focuses nicely on mobile on error */
+    }
+    .section-title{
+      margin:0 0 12px;
+      font-size: clamp(18px, 4.5vw, 22px);
+      display:flex; align-items:center; gap:10px;
+      position:relative;
+    }
+    .section-title.completed::after{
+      content:"✓";
+      color:var(--success);
+      font-weight:800;
+      border:2px solid hsl(150 70% 35% / .4);
+      border-radius:10px;
+      padding:2px 8px;
+      margin-left:auto;
+      animation: pop .6s ease-out both;
+    }
+    @keyframes pop{0%{transform:scale(.6); opacity:0} 60%{transform:scale(1.1); opacity:1} 100%{transform:scale(1)}}
+
+    .grid-two{display:grid; grid-template-columns:1fr 1fr; gap:var(--tap-gap)}
+    @media (max-width:720px){ .grid-two{grid-template-columns:1fr} }
+
+    .field label{display:block; font-weight:600; margin: 2px 0 6px}
+    .input, .select{
+      width:100%; padding: 0 14px; height: var(--control); border-radius:12px;
+      background:hsl(0 0% 100% / .06); color:var(--text);
+      border:1px solid hsl(0 0% 100% / .12);
+      outline:none; font-size:16px;
+      transition: border-color .2s, box-shadow .2s, background .2s;
+    }
+    .input:focus, .select:focus{
+      border-color: var(--accent);
+      box-shadow: 0 0 0 6px var(--ring);
+      background:hsl(0 0% 100% / .09);
+    }
+
+    /* Range slider */
+    .slider-wrap{display:grid; grid-template-columns: 1fr auto; gap:12px; align-items:center}
+    .slider-label{font-weight:600}
+    .age-badge{
+      font-variant-numeric: tabular-nums;
+      background:hsl(0 0% 100% / .1);
+      border:1px solid hsl(0 0% 100% / .14);
+      padding:6px 10px; border-radius:999px; min-width:84px; text-align:center;
+    }
+    .range{appearance:none; width:100%; height: 38px; background:transparent}
+    .range:focus{outline:none}
+    .range::-webkit-slider-runnable-track{
+      height:8px; background:hsl(0 0% 100% / .18); border-radius:999px;
+    }
+    .range::-moz-range-track{
+      height:8px; background:hsl(0 0% 100% / .18); border-radius:999px;
+    }
+    .range::-webkit-slider-thumb{
+      appearance:none; width:28px; height:28px; border-radius:50%;
+      background:linear-gradient(135deg, var(--accent), var(--accent-2));
+      margin-top:-10px; border:none; box-shadow:0 4px 10px hsl(0 0% 0% / .4);
+      cursor:pointer;
+    }
+    .range::-moz-range-thumb{
+      width:28px; height:28px; border-radius:50%;
+      background:linear-gradient(135deg, var(--accent), var(--accent-2));
+      border:none; box-shadow:0 4px 10px hsl(0 0% 0% / .4); cursor:pointer;
+    }
+
+    /* Coarse pointers (phones/tablets): bigger thumb */
+    @media (pointer:coarse){
+      .range{height:44px}
+      .range::-webkit-slider-thumb{width:34px;height:34px;margin-top:-13px}
+      .range::-moz-range-thumb{width:34px;height:34px}
+    }
+
+    .hint{margin:-6px 0 10px; color:var(--muted); font-size:14px}
+
+    /* Selection grids */
+    .genres-grid, .countries-grid{
+      display:grid; gap: var(--tap-gap);
+      grid-template-columns: repeat(4, 1fr);
+    }
+    @media (max-width:900px){ .genres-grid, .countries-grid{grid-template-columns: repeat(3, 1fr)}}
+    @media (max-width:640px){ .genres-grid, .countries-grid{grid-template-columns: repeat(2, 1fr)}}
+
+    .select-card{
+      position:relative; display:block; cursor:pointer; user-select:none; touch-action: manipulation;
+    }
+    .select-card input{position:absolute; inset:0; opacity:0; pointer-events:none}
+
+    /* Genre tile */
+    .card-inner{
+      min-height: clamp(84px, 16vw, 110px);
+      border-radius:12px; padding:12px;
+      background: linear-gradient(180deg, hsl(0 0% 100% / .05), hsl(0 0% 100% / .02));
+      border:1px solid hsl(0 0% 100% / .12);
+      display:flex; gap:8px; align-items:center; justify-content:center; flex-direction:column;
+      text-align:center; transition: transform .14s ease, border-color .14s ease, background .2s ease;
+    }
+    .select-card .emoji{font-size: clamp(28px, 6.2vw, 34px)}
+    .select-card .label{font-weight:600; font-size: clamp(14px, 3.6vw, 16px)}
+    .select-card:hover .card-inner{transform: translateY(-2px)}
+    .select-card input:focus-visible + .card-inner{box-shadow:0 0 0 6px var(--ring)}
+
+    /* check overlay */
+    .checkmark{
+      position:absolute; top:8px; right:8px; width:22px; height:22px;
+      border-radius:7px; background:hsl(150 70% 42% / .16); border:1.5px solid hsl(150 70% 42% / .35);
+      display:grid; place-items:center; opacity:0; transform: scale(.7);
+      transition: transform .18s ease, opacity .18s ease;
+    }
+    .checkmark svg{width:14px; height:14px; stroke: hsl(150 80% 55%); stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round}
+    .select-card input:checked + .card-inner{border-color: hsl(150 70% 40% / .6); background: linear-gradient(180deg, hsl(150 50% 20% / .30), hsl(0 0% 100% / .03))}
+    .select-card input:checked ~ .checkmark{opacity:1; transform: scale(1)}
+    .error{color:var(--danger); font-size:13px; margin-top:6px}
+
+    /* Country pills */
+    .pill{
+      display:flex; align-items:center; gap:10px; padding:0 14px; height: var(--pill);
+      border-radius:1000px; border:1px solid hsl(0 0% 100% / .12);
+      background:hsl(0 0% 100% / .05); transition:transform .14s, border-color .14s, background .2s;
+      justify-content:center;
+    }
+    .select-card input:checked + .pill{
+      border-color:hsl(210 100% 70% / .65);
+      background:linear-gradient(180deg, hsl(210 80% 24% / .25), hsl(0 0% 100% / .03));
+      transform: translateY(-2px);
+    }
+    .flag{font-size:22px}
+    .country-name{font-weight:600; font-size: clamp(14px, 3.6vw, 16px)}
+
+    /* CTA */
+    .cta{
+      text-align:center;
+      background: linear-gradient(180deg, hsl(0 0% 100% / .04), hsl(0 0% 100% / .02));
+      padding-bottom: calc(clamp(14px, 3.6vw, 18px) + env(safe-area-inset-bottom));
+    }
+    .cta-btn{
+      display:inline-block; width:min(520px, 100%); padding:0 20px; min-height: clamp(52px, 9vw, 64px);
+      font-size: clamp(18px, 4.8vw, 20px); font-weight:800;
+      border-radius:16px; border:0; cursor:pointer; color:#111;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 14px 30px hsl(260 100% 60% / .35), inset 0 -6px 10px hsl(0 0% 100% / .2);
+      transition: transform .08s ease;
+      touch-action: manipulation;
+    }
+    .cta-btn:hover{transform: translateY(-1px)}
+    .cta-btn:active{transform: translateY(0)}
+
+    .policy{margin-top:8px; font-size:12px; color:var(--muted)}
+
+    /* Insights */
+    .hidden{display:none}
+    .insights p{margin:0}
+    .insights strong{color:white}
+    .insights .tag{display:inline-block; padding:.2em .6em; margin:.2em; border-radius:999px; border:1px solid hsl(0 0% 100% / .2); font-size:.9em; background:hsl(0 0% 100% / .08)}
+
+    /* Fullscreen confetti + floating checks */
+    #confetti-canvas{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:10}
+    .check-burst{
+      position:fixed; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:11;
+    }
+    .check-burst span{
+      position:absolute; font-weight:900; color: hsl(150 80% 55%);
+      text-shadow: 0 2px 6px hsl(0 0% 0% / .5);
+      will-change: transform, opacity;
+      font-size: clamp(18px, 5.4vw, 24px);
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce){
+      .select-card:hover .card-inner, .cta-btn:hover {transform:none}
+      #confetti-canvas{display:none}
+    }
+  </style>
+</head>
+<body>
+  <!-- fullscreen confetti -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+  <div class="check-burst" aria-hidden="true"></div>
+
+  <div class="container">
+    <header>
+      <h1 class="title">Actor Profile</h1>
+    </header>
+
+    <form id="actor-form" novalidate>
+      <!-- Basic -->
+      <section class="card" id="sec-basic">
+        <h2 class="section-title">Basic info</h2>
+        <div class="grid-two">
+          <div class="field">
+            <label for="name">Name</label>
+            <input class="input" id="name" name="name" type="text" placeholder="e.g., Andrew" autocomplete="name" required />
+            <div class="error" id="err-name" aria-live="polite"></div>
+          </div>
+          <div class="field">
+            <label for="age-number">Age (number)</label>
+            <input class="input" id="age-number" name="age-number" type="number" inputmode="numeric" min="5" max="100" value="18" required />
+            <div class="error" id="err-age" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:10px">
+          <div class="slider-wrap">
+            <label class="slider-label" for="age-range">Age (slider)</label>
+            <output id="age-output" class="age-badge" for="age-range">18 years</output>
+          </div>
+          <input class="range" id="age-range" type="range" min="5" max="100" step="1" value="18" aria-describedby="age-output" />
+        </div>
+      </section>
+
+      <!-- Genres -->
+      <section class="card" id="sec-genres">
+        <h2 class="section-title">Movie genre(s)</h2>
+        <p class="hint">You can choose multiple</p>
+        <div class="genres-grid" role="group" aria-labelledby="sec-genres">
+          <!-- Genre cards (emojis as built-in icons) -->
+          <label class="select-card">
+            <input type="checkbox" name="genres" value="Drama" />
+            <div class="card-inner" tabindex="-1">
+              <div class="emoji" aria-hidden="true">🎭</div>
+              <div class="label">Drama</div>
+            </div>
+            <span class="checkmark" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+            </span>
+          </label>
+
+          <label class="select-card">
+            <input type="checkbox" name="genres" value="Comedy" />
+            <div class="card-inner" tabindex="-1">
+              <div class="emoji" aria-hidden="true">😂</div>
+              <div class="label">Comedy</div>
+            </div>
+            <span class="checkmark" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+            </span>
+          </label>
+
+          <label class="select-card">
+            <input type="checkbox" name="genres" value="Action" />
+            <div class="card-inner" tabindex="-1">
+              <div class="emoji" aria-hidden="true">💥</div>
+              <div class="label">Action</div>
+            </div>
+            <span class="checkmark" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+            </span>
+          </label>
+
+          <label class="select-card">
+            <input type="checkbox" name="genres" value="Sci-Fi" />
+            <div class="card-inner" tabindex="-1">
+              <div class="emoji" aria-hidden="true">🤖</div>
+              <div class="label">Sci-Fi</div>
+            </div>
+            <span class="checkmark" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+            </span>
+          </label>
+
+          <label class="select-card">
+            <input type="checkbox" name="genres" value="Horror" />
+            <div class="card-inner" tabindex="-1">
+              <div class="emoji" aria-hidden="true">😱</div>
+              <div class="label">Horror</div>
+            </div>
+            <span class="checkmark" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+            </span>
+          </label>
+
+          <label class="select-card">
+            <input type="checkbox" name="genres" value="Romance" />
+            <div class="card-inner" tabindex="-1">
+              <div class="emoji" aria-hidden="true">💘</div>
+              <div class="label">Romance</div>
+            </div>
+            <span class="checkmark" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+            </span>
+          </label>
+
+          <label class="select-card">
+            <input type="checkbox" name="genres" value="Thriller" />
+            <div class="card-inner" tabindex="-1">
+              <div class="emoji" aria-hidden="true">🕵️</div>
+              <div class="label">Thriller</div>
+            </div>
+            <span class="checkmark" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+            </span>
+          </label>
+
+          <label class="select-card">
+            <input type="checkbox" name="genres" value="Fantasy" />
+            <div class="card-inner" tabindex="-1">
+              <div class="emoji" aria-hidden="true">🧙‍♂️</div>
+              <div class="label">Fantasy</div>
+            </div>
+            <span class="checkmark" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+            </span>
+          </label>
+        </div>
+        <div class="error" id="err-genres" aria-live="polite"></div>
+      </section>
+
+      <!-- Country -->
+      <section class="card" id="sec-country">
+        <h2 class="section-title">Country</h2>
+        <div class="countries-grid" role="radiogroup" aria-labelledby="sec-country">
+          <!-- Radio "pills" with flags -->
+          <label class="select-card">
+            <input type="radio" name="country" value="Ukraine" />
+            <div class="pill" tabindex="-1">
+              <span class="flag" aria-hidden="true">🇺🇦</span>
+              <span class="country-name">Ukraine</span>
+            </div>
+          </label>
+
+          <label class="select-card">
+            <input type="radio" name="country" value="USA" />
+            <div class="pill" tabindex="-1">
+              <span class="flag" aria-hidden="true">🇺🇸</span>
+              <span class="country-name">USA</span>
+            </div>
+          </label>
+
+          <label class="select-card">
+            <input type="radio" name="country" value="United Kingdom" />
+            <div class="pill" tabindex="-1">
+              <span class="flag" aria-hidden="true">🇬🇧</span>
+              <span class="country-name">United Kingdom</span>
+            </div>
+          </label>
+
+          <label class="select-card">
+            <input type="radio" name="country" value="France" />
+            <div class="pill" tabindex="-1">
+              <span class="flag" aria-hidden="true">🇫🇷</span>
+              <span class="country-name">France</span>
+            </div>
+          </label>
+
+          <label class="select-card">
+            <input type="radio" name="country" value="Germany" />
+            <div class="pill" tabindex="-1">
+              <span class="flag" aria-hidden="true">🇩🇪</span>
+              <span class="country-name">Germany</span>
+            </div>
+          </label>
+
+          <label class="select-card">
+            <input type="radio" name="country" value="India" />
+            <div class="pill" tabindex="-1">
+              <span class="flag" aria-hidden="true">🇮🇳</span>
+              <span class="country-name">India</span>
+            </div>
+          </label>
+
+          <label class="select-card">
+            <input type="radio" name="country" value="Japan" />
+            <div class="pill" tabindex="-1">
+              <span class="flag" aria-hidden="true">🇯🇵</span>
+              <span class="country-name">Japan</span>
+            </div>
+          </label>
+
+          <label class="select-card">
+            <input type="radio" name="country" value="South Korea" />
+            <div class="pill" tabindex="-1">
+              <span class="flag" aria-hidden="true">🇰🇷</span>
+              <span class="country-name">South Korea</span>
+            </div>
+          </label>
+
+          <label class="select-card">
+            <input type="radio" name="country" value="Spain" />
+            <div class="pill" tabindex="-1">
+              <span class="flag" aria-hidden="true">🇪🇸</span>
+              <span class="country-name">Spain</span>
+            </div>
+          </label>
+
+          <label class="select-card">
+            <input type="radio" name="country" value="Italy" />
+            <div class="pill" tabindex="-1">
+              <span class="flag" aria-hidden="true">🇮🇹</span>
+              <span class="country-name">Italy</span>
+            </div>
+          </label>
+        </div>
+        <div class="error" id="err-country" aria-live="polite"></div>
+      </section>
+
+      <!-- CTA -->
+      <section class="card cta" id="sec-cta">
+        <button type="submit" class="cta-btn" id="insights-btn">Get insights</button>
+        <div class="policy">Your data stays in this browser.</div>
+      </section>
+
+      <!-- Result -->
+      <section class="card insights hidden" id="insights">
+        <h2 class="section-title">Your insights</h2>
+        <p id="insights-text"></p>
+        <div id="insights-tags" style="margin-top:8px"></div>
+      </section>
+    </form>
+  </div>
+
+  <script>
+    // ========= Utilities =========
+    const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
+    const yearLabel = (n) => n === 1 ? "year" : "years";
+
+    // ========= Age sync =========
+    const ageRange = document.getElementById('age-range');
+    const ageNumber = document.getElementById('age-number');
+    const ageOutput = document.getElementById('age-output');
+    function setAge(val){
+      const v = clamp(parseInt(val||0,10)||0, parseInt(ageRange.min,10), parseInt(ageRange.max,10));
+      ageRange.value = v;
+      ageNumber.value = v;
+      ageOutput.textContent = `${v} ${yearLabel(v)}`;
+    }
+    ageRange.addEventListener('input', (e)=> setAge(e.target.value));
+    ageNumber.addEventListener('input', (e)=> setAge(e.target.value));
+    setAge(ageRange.value);
+
+    // ========= Validation =========
+    const errName = document.getElementById('err-name');
+    const errAge = document.getElementById('err-age');
+    const errGenres = document.getElementById('err-genres');
+    const errCountry = document.getElementById('err-country');
+
+    function validate(){
+      let ok = true;
+      // Name
+      const name = document.getElementById('name').value.trim();
+      if(!name){
+        errName.textContent = 'Please enter your name.';
+        ok = false;
+      } else { errName.textContent = ''; }
+
+      // Age
+      const a = parseInt(ageNumber.value,10);
+      if(isNaN(a) || a < 5 || a > 100){
+        errAge.textContent = 'Age must be between 5 and 100.';
+        ok = false;
+      } else { errAge.textContent = ''; }
+
+      // Genres
+      const genres = [...document.querySelectorAll('input[name="genres"]:checked')].map(i=>i.value);
+      if(genres.length===0){
+        errGenres.textContent = 'Choose at least one genre.';
+        ok = false;
+      } else { errGenres.textContent = ''; }
+
+      // Country
+      const country = (document.querySelector('input[name="country"]:checked')||{}).value;
+      if(!country){
+        errCountry.textContent = 'Please select a country.';
+        ok = false;
+      } else { errCountry.textContent = ''; }
+
+      return {ok, name, age:a, genres, country};
+    }
+
+    // ========= Mark sections with check ✓ =========
+    function markSectionsCompleted(){
+      document.querySelectorAll('.section-title').forEach(h => h.classList.add('completed'));
+    }
+
+    // ========= Floating check burst from element =========
+    const burstLayer = document.querySelector('.check-burst');
+    function burstChecksFrom(el, count=16){
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(prefersReduced) return;
+      const rect = el.getBoundingClientRect();
+      for(let i=0;i<count;i++){
+        const span = document.createElement('span');
+        span.textContent = '✓';
+        span.style.left = (rect.left + rect.width/2) + 'px';
+        span.style.top = (rect.top + window.scrollY + rect.height/2) + 'px';
+        burstLayer.appendChild(span);
+
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 80 + Math.random()*160;
+        const dx = Math.cos(angle) * dist;
+        const dy = Math.sin(angle) * dist * 0.8;
+
+        const rot = (Math.random()*120 - 60);
+        const dur = 800 + Math.random()*500;
+
+        span.animate([
+          { transform:`translate(0,0) scale(.6) rotate(0deg)`, opacity:0 },
+          { transform:`translate(${dx}px, ${dy}px) scale(1.1) rotate(${rot}deg)`, opacity:1, offset:.6 },
+          { transform:`translate(${dx}px, ${dy}px) scale(1) rotate(${rot}deg)`, opacity:0 }
+        ], { duration: dur, easing:'cubic-bezier(.2,.8,.2,1)' }).addEventListener('finish', ()=> span.remove());
+      }
+    }
+
+    // ========= Canvas confetti (no libs) =========
+    class Confetti {
+      constructor(canvas){
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.resize = this.resize.bind(this);
+        this.particles = [];
+        this.active = false;
+        this.colors = [
+          '#ff6b6b','#ffd93d','#6bcB77','#4d96ff','#b98eff','#ff8fab',
+          '#ffa600','#00d1ff','#b9fbc0','#f72585','#3a86ff','#8338ec'
+        ];
+        window.addEventListener('resize', this.resize);
+        this.resize();
+      }
+      resize(){
+        const dpr = Math.max(1, window.devicePixelRatio || 1);
+        this.canvas.width = Math.floor(innerWidth * dpr);
+        this.canvas.height = Math.floor(innerHeight * dpr);
+        this.ctx.setTransform(dpr,0,0,dpr,0,0);
+      }
+      launch({duration=3000, emitFor=1000, count=300}={}){
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if(prefersReduced) return;
+        this.active = true;
+        const start = performance.now();
+        const emitEnd = start + emitFor;
+        const gravity = 0.12;
+        const drag = 0.004;
+
+        const spawn = () => {
+          const size = 6 + Math.random()*8;
+          const x = Math.random() * innerWidth;
+          const y = -20 + Math.random()*-40;
+          const speed = 2 + Math.random()*4;
+          const angle = Math.random() * Math.PI * 2;
+          const vx = Math.cos(angle) * speed;
+          const vy = Math.sin(angle) * speed + 2;
+          const color = this.colors[(Math.random()*this.colors.length)|0];
+          const shape = Math.random() < 0.33 ? 'circle' : (Math.random() < 0.5 ? 'rect' : 'tri');
+          const rot = Math.random()*Math.PI;
+          const vr = (Math.random()*0.2 - 0.1);
+          this.particles.push({x,y,vx,vy,size,color,shape,rot,vr,life:0});
+        };
+
+        const targetPerMs = count / emitFor;
+        let emitAccumulator = 0;
+
+        const tick = (now) => {
+          const elapsed = now - start;
+          if(now < emitEnd){
+            emitAccumulator += targetPerMs * (this._lastNow ? (now - this._lastNow) : 16);
+            while(emitAccumulator >= 1){
+              spawn(); emitAccumulator -= 1;
+            }
+          }
+          this._lastNow = now;
+
+          this.ctx.clearRect(0,0,innerWidth,innerHeight);
+
+          for(let i=this.particles.length-1; i>=0; i--){
+            const p = this.particles[i];
+            p.vy += gravity;
+            p.vx *= (1 - drag);
+            p.vy *= (1 - drag*0.6);
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vr;
+            p.life += 16;
+
+            this.ctx.save();
+            this.ctx.translate(p.x, p.y);
+            this.ctx.rotate(p.rot);
+            this.ctx.fillStyle = p.color;
+            if(p.shape === 'rect'){
+              this.ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size*0.7);
+            } else if(p.shape === 'circle'){
+              this.ctx.beginPath();
+              this.ctx.arc(0,0,p.size/2,0,Math.PI*2);
+              this.ctx.fill();
+            } else {
+              this.ctx.beginPath();
+              const s = p.size;
+              this.ctx.moveTo(0, -s/2);
+              this.ctx.lineTo(s/2, s/2);
+              this.ctx.lineTo(-s/2, s/2);
+              this.ctx.closePath();
+              this.ctx.fill();
+            }
+            this.ctx.restore();
+
+            if(p.y > innerHeight + 60 || p.x < -60 || p.x > innerWidth + 60){
+              this.particles.splice(i,1);
+            }
+          }
+
+          if(elapsed < duration || this.particles.length){
+            requestAnimationFrame(tick);
+          } else {
+            this.active = false; this._lastNow = null;
+          }
+        };
+        requestAnimationFrame(tick);
+      }
+    }
+    const confetti = new Confetti(document.getElementById('confetti-canvas'));
+
+    // ========= Build insights text =========
+    function buildInsights({name, age, genres, country}){
+      const g = genres.slice(0,4).join(' · ');
+      const countryMap = {
+        'Ukraine':'🇺🇦','USA':'🇺🇸','United Kingdom':'🇬🇧','France':'🇫🇷','Germany':'🇩🇪',
+        'India':'🇮🇳','Japan':'🇯🇵','South Korea':'🇰🇷','Spain':'🇪🇸','Italy':'🇮🇹'
+      };
+      const flag = countryMap[country] || '🌍';
+      const line1 = `<strong>${name}</strong>, ${age} ${yearLabel(age)}, ${flag} ${country}.`;
+      const line2 = genres.length
+        ? `Favorite genres: <strong>${g}</strong>.`
+        : '';
+      const tip = (()=>{
+        if(genres.includes('Comedy')) return 'Consider a reel with light, charismatic roles and improvisation.';
+        if(genres.includes('Drama')) return 'Add dramatic monologues with a clear emotional arc.';
+        if(genres.includes('Action')) return 'Showcase stunt training and stage combat.';
+        if(genres.includes('Sci-Fi')||genres.includes('Fantasy')) return 'Lean into distinctive physicality and type.';
+        if(genres.includes('Horror')) return 'Include high-intensity scenes to show scream-range and control.';
+        if(genres.includes('Thriller')) return 'Tense, restrained interrogation scenes work well.';
+        if(genres.includes('Romance')) return 'Highlight warmth, chemistry, and soft-dialogue beats.';
+        return 'Assemble a 60–120s showreel with 2–3 contrasting scenes.';
+      })();
+      return {html:`${line1}<br>${line2}<br>${tip}`, tags: genres};
+    }
+
+    // ========= Submit =========
+    const form = document.getElementById('actor-form');
+    const insightsBox = document.getElementById('insights');
+    const insightsText = document.getElementById('insights-text');
+    const insightsTags = document.getElementById('insights-tags');
+    const ctaBtn = document.getElementById('insights-btn');
+
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const res = validate();
+      if(!res.ok){
+        const firstErr = document.querySelector('.error:not(:empty)');
+        if(firstErr){
+          firstErr.closest('.card').scrollIntoView({behavior:'smooth', block:'center'});
+        }
+        return;
+      }
+
+      // Section ticks
+      markSectionsCompleted();
+
+      // Confetti + check burst (lighter on phones)
+      const isPhone = matchMedia('(max-width: 480px)').matches || matchMedia('(pointer:coarse)').matches;
+      const confettiCount = isPhone ? 220 : 360;
+      const emitFor = isPhone ? 900 : 1200;
+      confetti.launch({duration: 3200, emitFor, count: confettiCount});
+      burstChecksFrom(ctaBtn, isPhone ? 12 : 18);
+
+      // Show insights
+      const info = buildInsights(res);
+      insightsText.innerHTML = info.html;
+      insightsTags.innerHTML = '';
+      info.tags.forEach(t=>{
+        const span = document.createElement('span'); span.className='tag'; span.textContent = t; insightsTags.appendChild(span);
+      });
+      insightsBox.classList.remove('hidden');
+
+      // Gentle vibration (if supported)
+      if(navigator.vibrate){ try { navigator.vibrate([20,10,20]); } catch(_){} }
+    });
+  </script>
+</body>
+</html>
